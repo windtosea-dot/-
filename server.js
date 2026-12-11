@@ -1059,11 +1059,56 @@ async function searchMohrss(keyword, city) {
   return { jobs, note, total };
 }
 
-async function search(query, cookies) {
+// ---------- 扩展自动推送登录态：按 token 隔离存储 ----------
+// 长辈/朋友在浏览器装扩展，登录后扩展把 cookie 推到本站；本站按每人自己的 token
+// 分开存到 .cache/cookies.json。token 是随机长串，只有本人知道，互相看不到对方登录态。
+// 与「粘贴登录态」的关系：粘贴那份只活在单次请求里；这份会落盘，过期自动失效（TTL）。
+const COOKIE_STORE = path.join(__dirname, '.cache', 'cookies.json');
+const COOKIE_TTL_MS = 30 * 24 * 3600 * 1000; // 30 天没更新就过期，避免长期留存凭证
+const TOKEN_RE = /^[A-Za-z0-9_-]{16,64}$/;    // token 只认 URL 安全字符，挡住路径穿越/注入
+const SITE_ALLOW = new Set(['zhaopin', 'boss']); // 只存这两家（前程无忧 WAF 在线版读不到）
+
+function readCookieStore() {
+  try {
+    const j = JSON.parse(fs.readFileSync(COOKIE_STORE, 'utf8'));
+    return (j && typeof j === 'object' && !Array.isArray(j)) ? j : {};
+  } catch { return {}; }
+}
+function writeCookieStore(store) {
+  try {
+    fs.mkdirSync(path.dirname(COOKIE_STORE), { recursive: true });
+    // 先写临时文件再 rename，避免并发读时读到半截 JSON
+    const tmp = COOKIE_STORE + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(store), { mode: 0o600 });
+    fs.renameSync(tmp, COOKIE_STORE);
+  } catch (e) { logLine('[cookie-store] 写入失败 ' + e.message); }
+}
+// 取某人某站的 cookie：过期返回空串。不会把整份凭证写进日志。
+function getPushedCookie(token, site) {
+  if (!TOKEN_RE.test(String(token || '')) || !SITE_ALLOW.has(site)) return '';
+  const store = readCookieStore();
+  const rec = store[token] && store[token][site];
+  if (!rec || typeof rec.value !== 'string') return '';
+  if (Date.now() - Number(rec.updatedAt || 0) > COOKIE_TTL_MS) return '';
+  return rec.value;
+}
+
+async function search(query, cookies, token) {
   const keyword = (query.keyword || '').trim();
   const city = (query.city || '').trim();
-  // 朋友粘贴的 cookie：{ boss, zhaopin }。只活在本次请求里，不落盘/不进日志。
-  const ck = (cookies && typeof cookies === 'object') ? cookies : {};
+  // 登录态来源二选一：① 扩展按 token 推来的（落盘、自动）；② 本次请求粘贴的（临时）。
+  // 本次粘贴的优先，方便临时覆盖；没粘就用扩展推来的那份。都不落日志、不进分享链接。
+  const pushed = TOKEN_RE.test(String(token || '')) ? readCookieStore()[token] : null;
+  const ck = {};
+  if (pushed) {
+    for (const site of SITE_ALLOW) {
+      const rec = pushed[site];
+      if (rec && typeof rec.value === 'string' && Date.now() - Number(rec.updatedAt || 0) <= COOKIE_TTL_MS) {
+        ck[site] = rec.value;
+      }
+    }
+  }
+  if (cookies && typeof cookies === 'object') Object.assign(ck, cookies);
   const sources = [];
   const jobs = [];
   if (!keyword) return { mode: 'live', jobs: [], sources };
@@ -1532,11 +1577,74 @@ const server = http.createServer((request, response) => {
 
 async function handleRequest(request, response) {
   const url = new URL(request.url, `http://${request.headers.host}`);
+  // CORS：扩展从 zhaopin.com / zhipin.com 页面跨域 POST 推送 cookie，必须放行。
+  // 只对 /api/cookie/* 放行且不允许携带浏览器凭证（我们用 URL 里的 token 鉴权，不靠 cookie）。
+  const isCookieApi = url.pathname.startsWith('/api/cookie/');
+  const corsHeaders = isCookieApi ? {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Max-Age': '86400',
+  } : {};
+  if (isCookieApi && request.method === 'OPTIONS') {
+    response.writeHead(204, corsHeaders);
+    response.end();
+    return;
+  }
   const json = (code, obj) => {
     if (response.writableEnded) return;                 // 客户端已断开就别再写，否则又是一次异常
-    response.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    response.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...corsHeaders });
     response.end(JSON.stringify(obj));
   };
+  // 纯文本响应（扩展把返回文本弹成通知，给人看"成功/失败"）
+  const text = (code, s) => {
+    if (response.writableEnded) return;
+    response.writeHead(code, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', ...corsHeaders });
+    response.end(s);
+  };
+
+  // 扩展推送登录态：POST /api/cookie/push?token=<本人token>&site=zhaopin
+  // body 是扩展固定格式 {"cookie":"name=value; ..."}（字段名可在扩展里配，默认 cookie）。
+  if (url.pathname === '/api/cookie/push' && request.method === 'POST') {
+    const token = url.searchParams.get('token') || '';
+    const site = url.searchParams.get('site') || 'zhaopin';
+    if (!TOKEN_RE.test(token)) return text(400, 'token 不合法');
+    if (!SITE_ALLOW.has(site)) return text(400, '只支持 zhaopin / boss');
+    const chunks = [];
+    let size = 0;
+    for await (const chunk of request) {
+      size += chunk.length;
+      if (size > 16000) return text(413, '内容过大');
+      chunks.push(chunk);
+    }
+    let body = {};
+    try { body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); } catch { return text(400, '格式不是 JSON'); }
+    // 取 cookie：认 body.cookie，也兼容扩展把字段名改成 cookies/value/data 的情况
+    const raw = body.cookie || body.cookies || body.value || body.data || '';
+    const val = (typeof raw === 'string' ? raw : '').trim();
+    if (!val || val.length < 20) return text(400, 'cookie 太短，没收到');
+    const store = readCookieStore();
+    if (!store[token]) store[token] = {};
+    store[token][site] = { value: val, updatedAt: Date.now() };
+    writeCookieStore(store);
+    logLine(`[cookie-push] token=${token.slice(0, 6)}... site=${site} len=${val.length}`);
+    return text(200, `OK 已保存 ${site} 登录态（${val.length} 字节）`);
+  }
+
+  // 前端查询：本人 token 已推送哪些站点、更新时间（不返回 cookie 正文）
+  if (url.pathname === '/api/cookie/status' && request.method === 'GET') {
+    const token = url.searchParams.get('token') || '';
+    if (!TOKEN_RE.test(token)) return json(400, { ok: false, error: 'token 不合法' });
+    const store = readCookieStore();
+    const rec = store[token] || {};
+    const out = {};
+    for (const site of SITE_ALLOW) {
+      const r = rec[site];
+      const fresh = r && typeof r.value === 'string' && Date.now() - Number(r.updatedAt || 0) <= COOKIE_TTL_MS;
+      out[site] = fresh ? { ok: true, updatedAt: r.updatedAt } : { ok: false };
+    }
+    return json(200, { ok: true, sites: out });
+  }
 
   // 在已登录的调试浏览器里开标签页。前端「打开原平台」走这里，
   // 避免在预览面板/日常 Edge 里点开时被要求重新登录。
@@ -1558,6 +1666,7 @@ async function handleRequest(request, response) {
     try {
       let query = Object.fromEntries(url.searchParams.entries());
       let cookies = null;
+      let token = url.searchParams.get('token') || '';
       if (request.method === 'POST') {
         // cookie 只在 POST body 里传，绝不写日志、不落盘。限制体积防滥用。
         const chunks = [];
@@ -1571,8 +1680,10 @@ async function handleRequest(request, response) {
         try { body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); } catch { throw new Error('请求格式不对'); }
         query = body.query && typeof body.query === 'object' ? body.query : query;
         cookies = body.cookies && typeof body.cookies === 'object' ? body.cookies : null;
+        if (!token && body.token) token = String(body.token);
       }
-      json(200, await search(query, cookies));
+      // token 来自 body（前端 POST）或 URL query；扩展推送的登录态按它隔离取用。
+      json(200, await search(query, cookies, token));
     } catch (e) {
       json(502, { mode: 'error', message: e.message });
     }

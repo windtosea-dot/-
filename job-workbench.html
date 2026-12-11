@@ -22,6 +22,14 @@
     .foot{color:#89949b;font-size:12px;margin-top:20px}.foot a{color:#557c78}
     @media(max-width:850px){.searchbox{grid-template-columns:1fr 1fr}.searchbox input{grid-column:1/-1}.layout{grid-template-columns:1fr}.filters{position:static}.comparetable{grid-template-columns:80px 1fr 1fr}.top,main{padding-left:16px;padding-right:16px}}
     @media(max-width:560px){.searchbox{grid-template-columns:1fr}.searchbox input{grid-column:auto}.topbar{align-items:flex-start;flex-direction:column;gap:7px}.hero h1{font-size:28px}.cardtop{flex-direction:column}.salary{align-self:flex-start}.bottom{align-items:flex-start;flex-direction:column}.actions{width:100%}.actions>*{flex:1}.comparetable{font-size:12px}}
+    .autobox{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0;background:rgba(127,127,127,.05)}
+    .autotitle{font-weight:700;margin-bottom:8px}
+    .autorow{margin:7px 0;font-size:13px;line-height:1.6}
+    .autorow label{display:block;margin-bottom:3px;color:var(--muted)}
+    .tokbox{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .tokbox code{flex:1;min-width:0;word-break:break-all;background:rgba(127,127,127,.12);padding:6px 9px;border-radius:6px;font-size:12px}
+    .outline.mini{padding:5px 10px;font-size:12px;white-space:nowrap}
+    .ckhint.done{color:#1a8f5a}
   </style>
 </head>
 <body>
@@ -432,9 +440,17 @@
     <section class="panel connections"><h2>平台连接</h2><p><b>在线版说明：</b>「猎聘」和「中国公共招聘网（人社部官方）」两个公开来源打开就能用、不用登录。<b>BOSS / 智联</b>可以粘贴你自己的登录态来搜（见下方「设置登录态」）；<b>前程无忧</b>有 WAF 校验，在线版读不到，只能点「打开平台」自己去搜。</p><div class="connectiongrid"><div class="connection"><strong>猎聘</strong><small id="liepinState">公开搜索接口，无需登录，明文薪资。</small><a class="ready" href="https://www.liepin.com/" data-open="https://www.liepin.com/" target="_blank" rel="noreferrer">打开平台</a></div><div class="connection"><strong>BOSS直聘</strong><small id="bossState">粘贴登录态后可搜；未设置时如实标注。</small><a href="https://www.zhipin.com/web/geek/jobs" data-open="https://www.zhipin.com/web/geek/jobs" target="_blank" rel="noreferrer">打开平台</a></div><div class="connection"><strong>智联招聘</strong><small id="zhaopinState">粘贴登录态后可搜。</small><a href="https://www.zhaopin.com/jobs/" data-open="https://www.zhaopin.com/jobs/" target="_blank" rel="noreferrer">打开平台</a></div><div class="connection"><strong>前程无忧</strong><small>在线版暂不支持（WAF 校验），请打开平台自己搜。</small><a href="https://we.51job.com/pc/search" data-open="https://we.51job.com/pc/search" target="_blank" rel="noreferrer">打开平台</a></div></div></section>
     <details class="panel loginbox" id="loginbox"><summary>设置登录态（让智联也能搜）<span class="lstate" id="loginSummary"></span></summary>
       <div class="logininner">
-        <p class="tip"><b>实测能用的：智联。</b>粘贴智联 cookie 后，在线版就能搜智联的岗位。BOSS 对云端机房 IP 风控很严，贴了也大多被拦；前程无忧有 WAF 校验，在线版读不到——这两家请用「打开平台」自己搜，或用本机版工作台。<br><b>怎么取 cookie：</b>在自己浏览器登录智联 → 按 F12 → Network（网络）→ 搜一下 → 点任意发往 <code>zhaopin.com</code> 的请求 → 在「请求头」里找到 <code>Cookie</code>，整行复制粘贴到下面 → 保存。<br><b>安全：</b>cookie 等于你的登录凭证，只在<b>你自己浏览器本机保存</b>，搜索时临时发给服务器、用完不留存，也不进分享链接；过期了要重新粘贴。别把它发给别人或贴到不可信的网站。</p>
-        <div class="ckrow"><label>Cookie（智联招聘 · zhaopin.com）</label><textarea id="ckZhaopin" rows="2" placeholder="粘贴 zhaopin.com 的 Cookie 值…"></textarea></div>
-        <div class="ckactions"><button class="outline" id="ckSave">保存到本机浏览器</button><button class="outline" id="ckClear">清除登录态</button><span class="ckhint" id="ckHint"></span></div>
+        <p class="tip"><b>推荐：装扩展自动同步（免粘贴）。</b>在浏览器装「Cookie 推送」扩展、登录智联后，cookie 会自动发到工作台，以后不用管。配置只需三步，见下方「自动同步」。<br><b>实测能用的：智联。</b>BOSS 对云端机房 IP 风控很严，推了也大多被拦；前程无忧有 WAF 校验，在线版读不到——这两家请用「打开平台」自己搜，或用本机版工作台。<br><b>安全：</b>自动同步的 cookie 存在服务器上你的专属空间（30 天自动过期），只用你自己的随机令牌能读，别人看不到；手动粘贴那份只存本机、临时用。cookie 等于登录凭证，别发给别人。</p>
+        <div class="autobox">
+          <div class="autotitle">自动同步配置（浏览器扩展）</div>
+          <div class="autorow"><label>你的专属令牌（不要发给别人）</label><div class="tokbox"><code id="myToken">生成中…</code><button class="outline mini" id="tokCopy">复制</button></div></div>
+          <div class="autorow"><label>① 扩展「推送链接」填这个</label><div class="tokbox"><code id="pushUrl">生成中…</code><button class="outline mini" id="pushUrlCopy">复制</button></div></div>
+          <div class="autorow"><label>② 「请求方法」选 POST，「推送字段名」填 <code>cookie</code>，「存放位置」选 body</label></div>
+          <div class="autorow"><label>③ 开启自动推送：监控 URL 填 <code>https://www.zhaopin.com/</code>，监控 Cookie 勾选任意一个，保存。登录智联后即自动同步。</label></div>
+          <div class="autorow"><span class="ckhint" id="autoState">检测中…</span><button class="outline mini" id="autoRefresh">刷新状态</button></div>
+        </div>
+        <div class="ckrow"><label>或者：手动粘贴 Cookie（智联 · zhaopin.com，仅本机保存、临时用）</label><textarea id="ckZhaopin" rows="2" placeholder="粘贴 zhaopin.com 的 Cookie 值…"></textarea></div>
+        <div class="ckactions"><button class="outline" id="ckSave">保存到本机浏览器</button><button class="outline" id="ckClear">清除手动登录态</button><span class="ckhint" id="ckHint"></span></div>
       </div>
     </details>
     <div class="layout">
@@ -482,11 +498,13 @@
       try{
         const query={keyword:kw,city:city};
         const cookies=readCookies();
+        const myToken=getMyToken();
         let r;
-        if(cookies.zhaopin){
-          // 有登录态就 POST 提交（cookie 只在 body 里，不进 URL/日志/分享链接）
+        if(cookies.zhaopin || myToken){
+          // 带登录态就 POST 提交：手动 cookie 只在 body 里；自动同步的靠 token 让服务器取。
+          // 两者都不进 URL、不进日志、不进分享链接。
           r=await fetch(apiUrl('/api/search'),{method:'POST',headers:{'Content-Type':'application/json'},
-            body:JSON.stringify({query,cookies}),signal:ctl.signal});
+            body:JSON.stringify({query,cookies,token:myToken}),signal:ctl.signal});
         }else{
           r=await fetch(apiUrl(`/api/search?keyword=${encodeURIComponent(kw)}&city=${encodeURIComponent(city)}`),{signal:ctl.signal});
         }
@@ -527,19 +545,62 @@
     // 本地版地址没有这个参数，就原样返回，不影响本机使用。
     const _sharecode=new URLSearchParams(location.search).get('sharecode')||'';
     const apiUrl=path=>_sharecode?(path+(path.includes('?')?'&':'?')+'sharecode='+encodeURIComponent(_sharecode)):path;
-    // ---------- 登录态（cookie）：只存本机浏览器 localStorage，不进分享链接 ----------
+    // ---------- 登录态（cookie）----------
+    // 手动那份：只存本机 localStorage，临时用，不进分享链接。
     const CK_KEY='jobwb_cookies_v1';
     function readCookies(){try{return JSON.parse(localStorage.getItem(CK_KEY)||'{}')||{}}catch(e){return {}}}
+    // 自动同步那份：每人一个随机 token + 专属推送链接。token 只存本机，别人拿不到。
+    const TOKEN_KEY='jobwb_sync_token_v1';
+    function getMyToken(){
+      let t='';try{t=localStorage.getItem(TOKEN_KEY)||''}catch(e){}
+      if(!/^[A-Za-z0-9_-]{16,64}$/.test(t)){
+        const a=new Uint8Array(24);(window.crypto||window.msCrypto).getRandomValues(a);
+        t=Array.from(a,b=>b.toString(36).padStart(2,'0')).join('').slice(0,32);
+        try{localStorage.setItem(TOKEN_KEY,t)}catch(e){}
+      }
+      return t;
+    }
+    function copyText(s,btn){
+      const done=()=>{const o=btn.textContent;btn.textContent='已复制';setTimeout(()=>btn.textContent=o,1500)};
+      if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(s).then(done,()=>fallback())}
+      else fallback();
+      function fallback(){const ta=document.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){}ta.remove()}
+    }
+    async function refreshAutoState(){
+      if(!$('autoState'))return;
+      const t=getMyToken();
+      $('autoState').textContent='检测中…';
+      try{
+        const r=await fetch(apiUrl('/api/cookie/status?token='+encodeURIComponent(t)));
+        const d=await r.json();
+        const sites=d.sites||{};
+        const okZ=!!(sites.zhaopin&&sites.zhaopin.ok);
+        const okB=!!(sites.boss&&sites.boss.ok);
+        const parts=[];
+        if(okZ)parts.push('智联已同步'+(sites.zhaopin.updatedAt?'（'+new Date(sites.zhaopin.updatedAt).toLocaleString()+'）':''));
+        if(okB)parts.push('BOSS已同步');
+        $('autoState').textContent=parts.length?parts.join('、')+'。现在点「搜索岗位」即可。':'还没收到推送——装好扩展、登录智联后会自动同步。';
+        $('autoState').className='ckhint'+(parts.length?' done':'');
+        if($('zhaopinState'))$('zhaopinState').textContent=okZ?'已自动同步登录态，搜索时自动带上。':'未同步——按下方「自动同步配置」装扩展，或手动粘贴。';
+        if($('loginSummary'))$('loginSummary').textContent=((readCookies().zhaopin||okZ)?'智联已就绪':'未设置');
+      }catch(e){$('autoState').textContent='状态检测失败（服务可能没连上）。'}
+    }
     function setLoginUI(){
       const c=readCookies();
       if($('ckZhaopin'))$('ckZhaopin').value=c.zhaopin||'';
-      const on=c.zhaopin?'智联已设置':'未设置';
+      if($('bossState'))$('bossState').textContent='在线版对机房 IP 风控很严，推了登录态也大多被拦；请用本机版或打开平台自己搜。';
+      const on=c.zhaopin?'智联已设置（手动）':'未设置';
       if($('loginSummary'))$('loginSummary').textContent=on;
-      if($('bossState'))$('bossState').textContent='在线版对机房 IP 风控很严，贴登录态也大多被拦；请用本机版或打开平台自己搜。';
-      if($('zhaopinState'))$('zhaopinState').textContent=c.zhaopin?'已粘贴登录态，搜索时自动带上。':'未设置登录态——点下方「设置登录态」粘贴后即可搜。';
     }
     (function initCookies(){
+      const t=getMyToken();
+      if($('myToken'))$('myToken').textContent=t;
+      if($('pushUrl'))$('pushUrl').textContent=location.origin+apiUrl('/api/cookie/push?token='+encodeURIComponent(t)+'&site=zhaopin');
+      if($('tokCopy'))$('tokCopy').addEventListener('click',()=>copyText(t,$('tokCopy')));
+      if($('pushUrlCopy'))$('pushUrlCopy').addEventListener('click',()=>copyText($('pushUrl').textContent,$('pushUrlCopy')));
+      if($('autoRefresh'))$('autoRefresh').addEventListener('click',refreshAutoState);
       setLoginUI();
+      refreshAutoState();
       if($('ckSave'))$('ckSave').addEventListener('click',()=>{
         const c={zhaopin:$('ckZhaopin').value.trim()};
         localStorage.setItem(CK_KEY,JSON.stringify(c));
@@ -550,7 +611,7 @@
         localStorage.removeItem(CK_KEY);
         $('ckZhaopin').value='';
         setLoginUI();
-        const h=$('ckHint');h.textContent='已清除。';h.className='ckhint';
+        const h=$('ckHint');h.textContent='已清除手动登录态（扩展自动同步的不受影响）。';h.className='ckhint';
       });
     })();
     // ---------- 省份 → 城市两级联动 ----------
