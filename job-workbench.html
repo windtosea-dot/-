@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>找工作｜招聘聚合工作台</title>
+  <style>
+    :root{--ink:#17202a;--muted:#68727d;--line:#e4e9ed;--paper:#fff;--wash:#f5f7f8;--brand:#0d6b63;--brand-soft:#e6f4f1;--amber:#a45f14;--amber-soft:#fff2df;--red:#a9433d;--shadow:0 14px 34px rgba(24,45,50,.08)}
+    *{box-sizing:border-box} body{margin:0;background:var(--wash);color:var(--ink);font:14px/1.55 Inter,"Microsoft YaHei",sans-serif}
+    button,input,select{font:inherit} button{cursor:pointer}
+    .top{background:#103c3a;color:white;padding:28px 30px 24px}.wrap{max-width:1260px;margin:0 auto}.topbar{display:flex;align-items:center;justify-content:space-between;gap:20px}.logo{font-weight:800;font-size:20px;letter-spacing:.02em}.topnote{font-size:12px;color:#c7dedb}.hero{margin-top:28px;max-width:760px}.hero h1{margin:0;font-size:34px;line-height:1.12;letter-spacing:-.03em}.hero p{margin:10px 0 0;color:#cfe5e1;font-size:15px}
+    .searchbox{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr auto;gap:10px;margin-top:24px}.searchbox input,.searchbox select,.filter input,.filter select{height:44px;border:1px solid #d7e0e2;border-radius:10px;background:white;padding:0 13px;color:var(--ink);outline:none}.searchbox input:focus,.searchbox select:focus,.filter input:focus,.filter select:focus{border-color:#7bb8b0;box-shadow:0 0 0 3px rgba(123,184,176,.2)}.primary{border:0;border-radius:10px;background:#e2b36d;color:#2b2418;font-weight:700;padding:0 20px}.primary:hover{background:#efc27d}
+    main{padding:24px 30px 50px}.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px}.panel,.card,.compare{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.filters{padding:18px;align-self:start;position:sticky;top:16px}.filters h2{margin:0 0 17px;font-size:16px}.filter{margin-bottom:17px}.filter label{display:block;margin-bottom:6px;color:var(--muted);font-size:12px;font-weight:600}.range{display:grid;grid-template-columns:1fr 1fr;gap:7px}.range input{width:100%;height:38px}.filter select{height:38px;width:100%}.check{display:flex;align-items:center;gap:8px;margin:8px 0;color:#343d43;font-size:13px}.check input{accent-color:var(--brand)}.clear{width:100%;height:36px;border:1px solid var(--line);border-radius:9px;background:#fafbfb;color:var(--muted)}
+    .results-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px}.results-head h2{margin:0;font-size:21px}.count{color:var(--muted);font-size:13px;margin-top:3px}.sort{height:36px;border:1px solid var(--line);border-radius:9px;background:white;padding:0 10px;color:var(--muted)}.notice{background:var(--brand-soft);border:1px solid #c8e7e1;border-radius:12px;color:#2c615b;padding:11px 13px;margin-bottom:14px;font-size:13px}.jobs{display:grid;gap:12px}.card{padding:17px 18px;position:relative}.card.selected{border:2px solid var(--brand);padding:16px 17px}.cardtop{display:flex;justify-content:space-between;gap:12px}.jobtitle{font-size:17px;font-weight:750;margin:0}.company{margin-top:3px;color:#48525b}.salary{font-weight:800;color:var(--red);font-size:17px;white-space:nowrap}.meta{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 10px}.pill{background:#f3f5f6;color:#47525a;border-radius:999px;padding:4px 9px;font-size:12px}.source{background:var(--amber-soft);color:var(--amber)}.verified{background:var(--brand-soft);color:var(--brand)}.desc{color:#59636b;margin:6px 0 12px}.bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #eff1f2;padding-top:11px}.bottom small{color:#879198}.actions{display:flex;gap:8px;align-items:center}.outline{height:34px;border:1px solid #cdd9d9;border-radius:8px;background:white;color:#286c66;padding:0 11px}.linkbtn{height:34px;border:0;border-radius:8px;background:var(--brand);color:white;padding:0 12px;font-weight:650;text-decoration:none;display:inline-flex;align-items:center}.empty{padding:50px 20px;text-align:center;color:var(--muted);border:1px dashed #cfd8dc;border-radius:14px;background:white}
+    .compare{position:fixed;right:18px;bottom:18px;z-index:60;width:min(520px,calc(100vw - 36px));max-height:78vh;overflow-y:auto;padding:16px 18px;display:none;box-shadow:0 22px 60px rgba(13,30,40,.24),0 2px 8px rgba(13,30,40,.1)}.compare.show{display:block}.comparehead{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-16px;background:var(--paper);padding:2px 0 8px;z-index:1}.compare h2{margin:0;font-size:17px}.comparetable{display:grid;grid-template-columns:88px 1fr 1fr;margin-top:10px;border-top:1px solid var(--line);border-left:1px solid var(--line);overflow:hidden;border-radius:10px}.comparetable div{padding:8px 10px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:36px;font-size:13px;word-break:break-word}.comparetable .label{color:var(--muted);background:#fafbfb;font-weight:650}.comparetable .head{font-weight:750;background:#f7fbfa}.close{border:0;background:transparent;color:var(--muted);font-size:20px;cursor:pointer}
+    .cobtn{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:#a9bcbc}.cobtn:hover{color:var(--brand);text-decoration-color:var(--brand)}
+    .cogrid{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:13px;margin:0}.cogrid dt{color:var(--muted);white-space:nowrap}.cogrid dd{margin:0;color:#2b3a3d;word-break:break-word}
+    .cotags{display:flex;flex-wrap:wrap;gap:6px}
+    .detail{position:fixed;z-index:70;margin:0;left:0;top:0;padding:18px 20px;display:none;width:min(600px,calc(100vw - 28px));max-height:min(74vh,660px);overflow-y:auto;overscroll-behavior:contain;border-radius:14px;box-shadow:0 22px 60px rgba(13,30,40,.22),0 2px 8px rgba(13,30,40,.08)}.detail.show{display:block}.detailgrid{display:grid;grid-template-columns:1fr;gap:14px}.detail h2{margin:0 0 4px;font-size:21px}.detail h3{margin:18px 0 6px;font-size:14px}.detail p{margin:0;color:#59636b}.detailbox{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fbfcfc}.risk{color:var(--amber);background:var(--amber-soft);border:1px solid #f1d5ad;border-radius:10px;padding:11px 12px;margin-top:12px;font-size:13px}.detail-actions{display:flex;gap:8px;margin-top:16px}.share{height:36px;border:1px solid #cdd9d9;border-radius:9px;background:#fff;color:#286c66;padding:0 12px}.sharemsg{color:var(--brand);font-size:12px;margin-left:4px}.personal{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;background:#d9eee9;color:#d9eee9;font-size:12px}.personal b{color:#114e49}.import{margin-top:22px;padding:18px}.import h2{margin:0 0 4px;font-size:18px}.import p{margin:0;color:var(--muted);font-size:13px}.importgrid{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr auto;gap:8px;margin-top:13px}.importgrid input{height:40px;border:1px solid #d7e0e2;border-radius:9px;padding:0 10px;min-width:0}.importbtn{height:40px;border:0;border-radius:9px;background:var(--brand);color:#fff;padding:0 13px;font-weight:650}.manual{background:#f4f8f7;color:#45615e;border:1px solid #d8e9e6;border-radius:10px;padding:10px 12px;margin-top:12px;font-size:12px}
+    .connections{margin-bottom:22px;padding:18px}.connections h2{margin:0;font-size:18px}.connections p{margin:4px 0 14px;color:var(--muted);font-size:13px}.connectiongrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.connection{border:1px solid var(--line);border-radius:12px;padding:13px;background:#fbfcfc}.connection strong{display:block}.connection small{display:block;color:var(--muted);margin:4px 0 11px;min-height:36px}.connection button,.connection a{height:32px;border:1px solid #cdd9d9;border-radius:8px;background:white;color:#286c66;padding:0 10px;text-decoration:none;display:inline-flex;align-items:center;font-size:12px}.connection .ready{background:var(--brand-soft);border-color:#c8e7e1;color:var(--brand)}
+    .loginbox{margin-bottom:22px;padding:0 18px}.loginbox>summary{cursor:pointer;padding:14px 0;font-weight:700;font-size:15px;list-style:none;display:flex;justify-content:space-between;align-items:center}.loginbox>summary::-webkit-details-marker{display:none}.loginbox>summary::before{content:'▸';margin-right:8px;color:var(--brand)}.loginbox[open]>summary::before{content:'▾'}.loginbox .lstate{font-weight:500;font-size:12px;color:var(--muted)}.logininner{padding:2px 0 18px}.logininner .tip{font-size:12px;color:var(--muted);line-height:1.7;background:#fbfcfc;border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin:0 0 14px}.logininner .tip code{background:#eef3f2;padding:1px 5px;border-radius:4px;font-size:11px}.ckrow{margin-bottom:12px}.ckrow label{display:block;font-size:13px;font-weight:650;margin-bottom:5px}.ckrow textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:12px;font-family:inherit;resize:vertical;line-height:1.5}.ckactions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ckactions button{height:34px}.ckhint{font-size:12px;color:var(--muted)}.ckhint.done{color:var(--brand);font-weight:650}
+    .foot{color:#89949b;font-size:12px;margin-top:20px}.foot a{color:#557c78}
+    @media(max-width:850px){.searchbox{grid-template-columns:1fr 1fr}.searchbox input{grid-column:1/-1}.layout{grid-template-columns:1fr}.filters{position:static}.comparetable{grid-template-columns:80px 1fr 1fr}.top,main{padding-left:16px;padding-right:16px}}
+    @media(max-width:560px){.searchbox{grid-template-columns:1fr}.searchbox input{grid-column:auto}.topbar{align-items:flex-start;flex-direction:column;gap:7px}.hero h1{font-size:28px}.cardtop{flex-direction:column}.salary{align-self:flex-start}.bottom{align-items:flex-start;flex-direction:column}.actions{width:100%}.actions>*{flex:1}.comparetable{font-size:12px}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="wrap">
+    <div class="topbar"><div class="logo">找工作 · 聚合工作台 <span class="personal"><b>个人版</b> 不保存账号和简历</span></div><div class="topnote">只在当前页面处理岗位信息</div></div>
+    <div class="hero"><h1>一个搜索框，看多个招聘平台的岗位</h1><p>先筛选，再比较。选中两个岗位后，工资、时间、吃住和要求会放在一起。</p></div>
+    <div class="searchbox"><input id="keyword" value="售后调试" aria-label="职位或公司" placeholder="职位或公司，例如：售后调试"><select id="province" aria-label="省份"><option value="">全部省份</option></select><select id="city" aria-label="城市">
+      <optgroup label="直辖市">
+        <option>北京</option>
+        <option>上海</option>
+        <option>天津</option>
+        <option>重庆</option>
+      </optgroup>
+      <optgroup label="甘肃">
+        <option>兰州</option>
+        <option>嘉峪关</option>
+        <option>酒泉</option>
+        <option>金昌</option>
+        <option>白银</option>
+        <option>天水</option>
+        <option>张掖</option>
+        <option>武威</option>
+        <option>定西</option>
+        <option>陇南</option>
+        <option>平凉</option>
+        <option>庆阳</option>
+      </optgroup>
+      <optgroup label="广西">
+        <option>南宁</option>
+        <option>北海</option>
+        <option>桂林</option>
+        <option>柳州</option>
+        <option>玉林</option>
+        <option>梧州</option>
+        <option>崇左</option>
+        <option>来宾</option>
+        <option>防城港</option>
+        <option>百色</option>
+        <option>钦州</option>
+        <option>贺州</option>
+        <option>河池</option>
+        <option>贵港</option>
+      </optgroup>
+      <optgroup label="贵州">
+        <option>贵阳</option>
+        <option>遵义</option>
+        <option>六盘水</option>
+        <option>安顺</option>
+        <option>毕节</option>
+        <option>铜仁</option>
+      </optgroup>
+      <optgroup label="海南">
+        <option>海口</option>
+        <option>三亚</option>
+        <option>三沙</option>
+        <option>文昌</option>
+        <option>琼海</option>
+        <option>万宁</option>
+        <option>儋州</option>
+        <option>东方</option>
+        <option>五指山</option>
+        <option>定安县</option>
+        <option>屯昌县</option>
+        <option>澄迈县</option>
+        <option>临高县</option>
+        <option>澄迈</option>
+        <option>定安</option>
+        <option>临高</option>
+        <option>屯昌</option>
+      </optgroup>
+      <optgroup label="河北">
+        <option>石家庄</option>
+        <option>保定</option>
+        <option>承德</option>
+        <option>邯郸</option>
+        <option>廊坊</option>
+        <option>秦皇岛</option>
+        <option>唐山</option>
+        <option>张家口</option>
+        <option>邢台</option>
+        <option>沧州</option>
+        <option>衡水</option>
+      </optgroup>
+      <optgroup label="河南">
+        <option>郑州</option>
+        <option>开封</option>
+        <option>洛阳</option>
+        <option>商丘</option>
+        <option>安阳</option>
+        <option>平顶山</option>
+        <option>新乡</option>
+        <option>焦作</option>
+        <option>濮阳</option>
+        <option>许昌</option>
+        <option>漯河</option>
+        <option>三门峡</option>
+        <option>鹤壁</option>
+        <option>周口</option>
+        <option>驻马店</option>
+        <option>南阳</option>
+        <option>信阳</option>
+        <option>济源</option>
+        <option>济源市</option>
+      </optgroup>
+      <optgroup label="黑龙江">
+        <option>哈尔滨</option>
+        <option>大庆</option>
+        <option>佳木斯</option>
+        <option>牡丹江</option>
+        <option>齐齐哈尔</option>
+        <option>鸡西</option>
+        <option>鹤岗</option>
+        <option>双鸭山</option>
+        <option>伊春</option>
+        <option>七台河</option>
+        <option>黑河</option>
+        <option>绥化</option>
+      </optgroup>
+      <optgroup label="湖北">
+        <option>武汉</option>
+        <option>十堰</option>
+        <option>襄阳</option>
+        <option>宜昌</option>
+        <option>潜江</option>
+        <option>荆门</option>
+        <option>荆州</option>
+        <option>黄石</option>
+        <option>鄂州</option>
+        <option>黄冈</option>
+        <option>孝感</option>
+        <option>咸宁</option>
+        <option>随州</option>
+        <option>仙桃</option>
+        <option>天门</option>
+        <option>潜江市</option>
+        <option>天门市</option>
+        <option>仙桃市</option>
+      </optgroup>
+      <optgroup label="湖南">
+        <option>长沙</option>
+        <option>湘潭</option>
+        <option>株洲</option>
+        <option>常德</option>
+        <option>衡阳</option>
+        <option>益阳</option>
+        <option>郴州</option>
+        <option>岳阳</option>
+        <option>邵阳</option>
+        <option>张家界</option>
+        <option>娄底</option>
+        <option>永州</option>
+        <option>怀化</option>
+      </optgroup>
+      <optgroup label="吉林">
+        <option>长春</option>
+        <option>吉林市</option>
+        <option>四平</option>
+        <option>辽源</option>
+        <option>通化</option>
+        <option>白山</option>
+        <option>松原</option>
+        <option>白城</option>
+        <option>吉林</option>
+      </optgroup>
+      <optgroup label="江西">
+        <option>南昌</option>
+        <option>九江</option>
+        <option>赣州</option>
+        <option>宜春</option>
+        <option>吉安</option>
+        <option>上饶</option>
+        <option>抚州</option>
+        <option>景德镇</option>
+        <option>萍乡</option>
+        <option>新余</option>
+        <option>鹰潭</option>
+      </optgroup>
+      <optgroup label="辽宁">
+        <option>沈阳</option>
+        <option>鞍山</option>
+        <option>大连</option>
+        <option>葫芦岛</option>
+        <option>抚顺</option>
+        <option>本溪</option>
+        <option>丹东</option>
+        <option>锦州</option>
+        <option>营口</option>
+        <option>阜新</option>
+        <option>辽阳</option>
+        <option>盘锦</option>
+        <option>铁岭</option>
+        <option>朝阳</option>
+      </optgroup>
+      <optgroup label="内蒙古">
+        <option>呼和浩特</option>
+        <option>包头</option>
+        <option>赤峰</option>
+        <option>鄂尔多斯</option>
+        <option>乌海</option>
+        <option>通辽</option>
+        <option>呼伦贝尔</option>
+        <option>巴彦淖尔</option>
+        <option>乌兰察布</option>
+      </optgroup>
+      <optgroup label="宁夏">
+        <option>银川</option>
+        <option>石嘴山</option>
+        <option>吴忠</option>
+        <option>固原</option>
+        <option>中卫</option>
+      </optgroup>
+      <optgroup label="青海">
+        <option>西宁</option>
+        <option>海东</option>
+      </optgroup>
+      <optgroup label="山东">
+        <option>济南</option>
+        <option>德州</option>
+        <option>东营</option>
+        <option>济宁</option>
+        <option>临沂</option>
+        <option>青岛</option>
+        <option>日照</option>
+        <option>泰安</option>
+        <option>威海</option>
+        <option>潍坊</option>
+        <option>烟台</option>
+        <option>淄博</option>
+        <option>枣庄</option>
+        <option>滨州</option>
+        <option>聊城</option>
+        <option>菏泽</option>
+      </optgroup>
+      <optgroup label="山西">
+        <option>太原</option>
+        <option>大同</option>
+        <option>临汾</option>
+        <option>运城</option>
+        <option>长治</option>
+        <option>阳泉</option>
+        <option>晋城</option>
+        <option>朔州</option>
+        <option>晋中</option>
+        <option>忻州</option>
+        <option>吕梁</option>
+      </optgroup>
+      <optgroup label="陕西">
+        <option>西安</option>
+        <option>宝鸡</option>
+        <option>咸阳</option>
+        <option>铜川</option>
+        <option>渭南</option>
+        <option>汉中</option>
+        <option>安康</option>
+        <option>商洛</option>
+        <option>延安</option>
+        <option>榆林</option>
+      </optgroup>
+      <optgroup label="四川">
+        <option>成都</option>
+        <option>乐山</option>
+        <option>泸州</option>
+        <option>绵阳</option>
+        <option>内江</option>
+        <option>宜宾</option>
+        <option>自贡</option>
+        <option>攀枝花</option>
+        <option>德阳</option>
+        <option>广元</option>
+        <option>遂宁</option>
+        <option>南充</option>
+        <option>眉山</option>
+        <option>广安</option>
+        <option>达州</option>
+        <option>雅安</option>
+        <option>巴中</option>
+        <option>资阳</option>
+      </optgroup>
+      <optgroup label="西藏">
+        <option>拉萨</option>
+        <option>日喀则</option>
+        <option>林芝</option>
+        <option>山南</option>
+        <option>昌都</option>
+        <option>那曲</option>
+      </optgroup>
+      <optgroup label="新疆">
+        <option>乌鲁木齐</option>
+        <option>克拉玛依</option>
+        <option>哈密</option>
+        <option>石河子</option>
+        <option>阿拉尔</option>
+        <option>五家渠</option>
+        <option>图木舒克</option>
+        <option>吐鲁番</option>
+        <option>双河</option>
+        <option>可克达拉</option>
+        <option>昆玉</option>
+        <option>北屯</option>
+        <option>铁门关</option>
+        <option>胡杨河</option>
+        <option>新星</option>
+        <option>阿拉尔市</option>
+        <option>北屯市</option>
+        <option>石河子市</option>
+        <option>双河市</option>
+        <option>铁门关市</option>
+        <option>图木舒克市</option>
+        <option>五家渠市</option>
+        <option>可克达拉市</option>
+        <option>昆玉市</option>
+        <option>胡杨河市</option>
+        <option>新星市</option>
+      </optgroup>
+      <optgroup label="云南">
+        <option>昆明</option>
+        <option>丽江</option>
+        <option>玉溪</option>
+        <option>曲靖</option>
+        <option>保山</option>
+        <option>昭通</option>
+        <option>普洱</option>
+        <option>临沧</option>
+      </optgroup>
+      <optgroup label="广东">
+        <option>梅州</option>
+        <option>茂名</option>
+        <option>阳江</option>
+        <option>韶关</option>
+        <option>潮州</option>
+        <option>广州</option>
+        <option>云浮</option>
+        <option>揭阳</option>
+        <option>河源</option>
+        <option>汕尾</option>
+        <option>深圳</option>
+        <option>汕头</option>
+        <option>清远</option>
+        <option>佛山</option>
+        <option>惠州</option>
+        <option>东莞</option>
+        <option>江门</option>
+        <option>珠海</option>
+        <option>中山</option>
+        <option>肇庆</option>
+        <option>湛江</option>
+      </optgroup>
+      <optgroup label="福建">
+        <option>泉州</option>
+        <option>福州</option>
+        <option>漳州</option>
+        <option>厦门</option>
+        <option>三明</option>
+        <option>莆田</option>
+        <option>龙岩</option>
+        <option>南平</option>
+        <option>宁德</option>
+      </optgroup>
+      <optgroup label="浙江">
+        <option>温州</option>
+        <option>绍兴</option>
+        <option>金华</option>
+        <option>台州</option>
+        <option>湖州</option>
+        <option>嘉兴</option>
+        <option>杭州</option>
+        <option>宁波</option>
+        <option>衢州</option>
+        <option>丽水</option>
+        <option>舟山</option>
+      </optgroup>
+      <optgroup label="安徽">
+        <option>铜陵</option>
+        <option>淮北</option>
+        <option>合肥</option>
+        <option>安庆</option>
+        <option>蚌埠</option>
+        <option>芜湖</option>
+        <option>淮南</option>
+        <option>马鞍山</option>
+        <option>黄山</option>
+        <option>滁州</option>
+        <option>阜阳</option>
+        <option>宿州</option>
+        <option>六安</option>
+        <option>亳州</option>
+        <option>池州</option>
+        <option>宣城</option>
+      </optgroup>
+      <optgroup label="江苏">
+        <option>苏州</option>
+        <option>南通</option>
+        <option>连云港</option>
+        <option>常州</option>
+        <option>南京</option>
+        <option>徐州</option>
+        <option>无锡</option>
+        <option>宿迁</option>
+        <option>泰州</option>
+        <option>盐城</option>
+        <option>淮安</option>
+        <option>镇江</option>
+        <option>扬州</option>
+      </optgroup>
+    </select><select id="source" aria-label="来源"><option value="">全部来源</option><option>猎聘</option><option>前程无忧</option><option>BOSS直聘</option><option>智联招聘</option><option>中国公共招聘网</option></select><button class="primary" id="search">搜索岗位</button></div>
+  </div></header>
+  <main><div class="wrap">
+    <section class="panel connections"><h2>平台连接</h2><p><b>在线版说明：</b>「猎聘」和「中国公共招聘网（人社部官方）」两个公开来源打开就能用、不用登录。<b>BOSS / 智联</b>可以粘贴你自己的登录态来搜（见下方「设置登录态」）；<b>前程无忧</b>有 WAF 校验，在线版读不到，只能点「打开平台」自己去搜。</p><div class="connectiongrid"><div class="connection"><strong>猎聘</strong><small id="liepinState">公开搜索接口，无需登录，明文薪资。</small><a class="ready" href="https://www.liepin.com/" data-open="https://www.liepin.com/" target="_blank" rel="noreferrer">打开平台</a></div><div class="connection"><strong>BOSS直聘</strong><small id="bossState">粘贴登录态后可搜；未设置时如实标注。</small><a href="https://www.zhipin.com/web/geek/jobs" data-open="https://www.zhipin.com/web/geek/jobs" target="_blank" rel="noreferrer">打开平台</a></div><div class="connection"><strong>智联招聘</strong><small id="zhaopinState">粘贴登录态后可搜。</small><a href="https://www.zhaopin.com/jobs/" data-open="https://www.zhaopin.com/jobs/" target="_blank" rel="noreferrer">打开平台</a></div><div class="connection"><strong>前程无忧</strong><small>在线版暂不支持（WAF 校验），请打开平台自己搜。</small><a href="https://we.51job.com/pc/search" data-open="https://we.51job.com/pc/search" target="_blank" rel="noreferrer">打开平台</a></div></div></section>
+    <details class="panel loginbox" id="loginbox"><summary>设置登录态（让智联也能搜）<span class="lstate" id="loginSummary"></span></summary>
+      <div class="logininner">
+        <p class="tip"><b>实测能用的：智联。</b>粘贴智联 cookie 后，在线版就能搜智联的岗位。BOSS 对云端机房 IP 风控很严，贴了也大多被拦；前程无忧有 WAF 校验，在线版读不到——这两家请用「打开平台」自己搜，或用本机版工作台。<br><b>怎么取 cookie：</b>在自己浏览器登录智联 → 按 F12 → Network（网络）→ 搜一下 → 点任意发往 <code>zhaopin.com</code> 的请求 → 在「请求头」里找到 <code>Cookie</code>，整行复制粘贴到下面 → 保存。<br><b>安全：</b>cookie 等于你的登录凭证，只在<b>你自己浏览器本机保存</b>，搜索时临时发给服务器、用完不留存，也不进分享链接；过期了要重新粘贴。别把它发给别人或贴到不可信的网站。</p>
+        <div class="ckrow"><label>Cookie（智联招聘 · zhaopin.com）</label><textarea id="ckZhaopin" rows="2" placeholder="粘贴 zhaopin.com 的 Cookie 值…"></textarea></div>
+        <div class="ckactions"><button class="outline" id="ckSave">保存到本机浏览器</button><button class="outline" id="ckClear">清除登录态</button><span class="ckhint" id="ckHint"></span></div>
+      </div>
+    </details>
+    <div class="layout">
+      <aside class="panel filters"><h2>筛选条件</h2><div class="filter"><label>月薪范围（元）</label><div class="range"><input id="minSalary" type="number" min="0" placeholder="最低"><input id="maxSalary" type="number" min="0" placeholder="最高"></div></div><div class="filter"><label>上班时间</label><select id="shift"><option value="">不限</option><option value="长白班">长白班</option><option value="两班倒">两班倒</option><option value="白班">白班</option><option value="弹性">弹性</option></select></div><div class="filter"><label>经验</label><select id="experience"><option value="">不限</option><option value="无需经验">无需经验</option><option value="1-3年">1-3年</option><option value="3-5年">3-5年</option><option value="5年以上">5年以上</option></select></div><div class="filter"><label>福利</label><label class="check"><input type="checkbox" id="meal"> 包吃</label><label class="check"><input type="checkbox" id="stay"> 包住</label><label class="check"><input type="checkbox" id="insurance"> 五险一金</label><label class="check"><input type="checkbox" id="noTravel"> 不要求长期出差</label></div><button class="clear" id="clear">清空条件</button></aside>
+      <section><div class="results-head"><div><h2 id="resultTitle">“售后调试”的岗位</h2><div class="count" id="count"></div></div><div class="actions"><button class="share" id="share">复制筛选链接</button><select class="sort" id="sort"><option value="default">综合排序</option><option value="salary">工资从高到低</option><option value="new">最近更新</option></select></div></div><div class="notice" id="notice">搜索会实时请求猎聘公开搜索接口；点「看详情」首次抓取正文并保存到本机，之后再点不再联网。投递前请打开原平台确认岗位仍在招。</div><div class="jobs" id="jobs"></div><div class="foot">数据来自猎聘公开搜索接口，不是演示数据。列表可能含已下线的历史岗位；「看详情」首次抓取的正文会存到本机，之后再点读缓存、并标注抓取时间。</div></section>
+    </div>
+    <section class="compare" id="compare"><div class="comparehead"><h2>岗位对比 <span id="compareHint" class="count"></span></h2><button class="close" id="closeCompare" aria-label="关闭对比">×</button></div><div class="comparetable" id="compareTable"></div></section>
+    <section class="panel detail" id="detail"><div class="comparehead"><div><h2 id="detailTitle">岗位详情</h2><div class="count" id="detailMeta"></div></div><button class="close" id="closeDetail" aria-label="关闭详情">×</button></div><div class="detailgrid"><div><h3>岗位说明</h3><p id="detailDesc"></p><h3>来源和更新时间</h3><p id="detailSource"></p></div><div class="detailbox"><strong>核验结果</strong><div class="meta" id="detailTags"></div><div class="risk" id="detailRisk"></div><div class="detail-actions"><a class="linkbtn" id="detailApply" href="#" target="_blank" rel="noreferrer">打开原平台申请</a></div></div></div></section>
+    <section class="panel detail" id="company"><div class="comparehead"><div><h2 id="coName">公司信息</h2><div class="count" id="coMeta"></div></div><button class="close" id="closeCompany" aria-label="关闭公司信息">×</button></div><div id="coBody"></div></section>
+    <section class="panel import"><h2>临时加入岗位</h2><p>某个平台暂时不能自动接入时，把岗位信息填在这里。关闭页面后不会保存。</p><div class="importgrid"><input id="addTitle" placeholder="职位名称"><input id="addCompany" placeholder="公司"><input id="addCity" placeholder="城市"><input id="addSalary" placeholder="工资，例如 8-12K"><button class="importbtn" id="addJob">加入本次搜索</button></div><div class="manual">建议先在原平台确认岗位仍在招，再把岗位加入这里和其他岗位一起比较。</div></section>
+  </div></main>
+  <script>
+    let jobs=[];
+    // 以下为原演示数据，已停用（保留仅为对照，不参与渲染）
+    const _demo=[
+      {id:1,title:'售后调试工程师',company:'赛腾股份',city:'苏州',salary:[8000,13000],time:'白班',experience:'3-5年',edu:'中专/中技',meal:false,stay:false,insurance:true,travel:true,source:'智联招聘',updated:'今天',desc:'PCB设备电气安装、客户端维护和故障排查，需能看懂电气图。',url:'https://www.zhaopin.com/'},
+      {id:2,title:'3C设备售后调试工程师',company:'某自动化设备公司',city:'昆山',salary:[10000,13000],time:'两班倒',experience:'3-5年',edu:'大专',meal:true,stay:true,insurance:true,travel:true,source:'前程无忧',updated:'昨天',desc:'非标自动化设备现场安装、调试和维护，含住宿和餐补。',url:'https://jobs.51job.com/'},
+      {id:3,title:'售后工程师（设备调试）',company:'争丰半导体科技',city:'苏州',salary:[11000,15000],time:'白班',experience:'3-5年',edu:'本科',meal:false,stay:false,insurance:true,travel:true,source:'企业官网',updated:'昨天',desc:'半导体设备安装调试、维修和客户培训，双休。',url:'https://www.o-hr.com/'},
+      {id:4,title:'售后调试维修维护',company:'苏州某智能装备',city:'苏州',salary:[7000,10000],time:'长白班',experience:'1-3年',edu:'大专',meal:true,stay:true,insurance:true,travel:false,source:'BOSS直聘',updated:'2天前',desc:'自动化设备维修维护，长白班，提供吃住。',url:'https://www.zhipin.com/'},
+      {id:5,title:'自动化售后调试工程师',company:'佛山市中自电气自动化',city:'佛山',salary:[6000,12000],time:'白班',experience:'无需经验',edu:'大专',meal:false,stay:false,insurance:true,travel:true,source:'前程无忧',updated:'3天前',desc:'PLC、变频器、伺服和工控产品技术支持，接受外勤。',url:'https://jobs.51job.com/'},
+      {id:6,title:'售后调试工程师（锂电设备）',company:'今招派管理咨询',city:'昆山',salary:[8000,12000],time:'两班倒',experience:'1-3年',edu:'大专',meal:true,stay:true,insurance:true,travel:true,source:'智联招聘',updated:'3天前',desc:'锂电视觉或机电调试，免费住宿，餐补20元/餐。',url:'https://www.zhaopin.com/'},
+      {id:7,title:'售后技术工程师',company:'吾拾微电子',city:'苏州',salary:[7000,9000],time:'白班',experience:'1-3年',edu:'大专',meal:false,stay:false,insurance:true,travel:true,source:'企业官网',updated:'4天前',desc:'半导体设备现场售后和技术支持，需适应出差。',url:'https://www.o-hr.com/'},
+      {id:8,title:'现场调试工程师',company:'杭州意博科技',city:'杭州',salary:[6000,10000],time:'长白班',experience:'1-3年',edu:'高中',meal:false,stay:false,insurance:true,travel:true,source:'前程无忧',updated:'5天前',desc:'设备现场安装、调试、培训和售后，电工证优先。',url:'https://jobs.51job.com/'},
+      {id:9,title:'售后服务工程师',company:'深圳某新能源设备',city:'深圳',salary:[9000,16000],time:'弹性',experience:'3-5年',edu:'大专',meal:false,stay:false,insurance:true,travel:true,source:'猎聘',updated:'5天前',desc:'储能设备售后服务，负责客户现场故障诊断和维护。',url:'https://www.liepin.com/'},
+      {id:10,title:'调试技术员',company:'苏州安泰空气技术',city:'苏州',salary:[5000,9000],time:'长白班',experience:'无需经验',edu:'本科',meal:false,stay:false,insurance:true,travel:false,source:'企业官网',updated:'6天前',desc:'空气净化设备安装调试，接受应届生。',url:'https://www.o-hr.com/'}
+    ];
+    let selected=[];
+    // ---------- 真实检索（走后端 /api/search） ----------
+    let loading=false;
+    // 后端已经按关键词模糊搜过了。若前端再用「字面包含」筛一遍，
+    // 标题写作"电气技术员""诚招电工"的岗位会被整批丢掉（实测 161 条只剩 1 条）。
+    // 所以记住"这次搜的是哪个词"，同词不再本地二次过滤；换了词才当筛选条件用。
+    let searchedKw='';
+    async function doSearch(){
+      const kw=$('keyword').value.trim(),city=$('city').value;
+      if(!kw){jobs=[];render();return}
+      if(loading)return;
+      loading=true;
+      $('count').textContent='正在检索…';
+      $('jobs').innerHTML='<div class="empty">正在请求：猎聘（公开接口）+ 中国公共招聘网（人社部官方）+ 已设置登录态的平台…</div>';
+      // 后台标签被 Edge 冻结时，这个 fetch 会永远等不到结果（实测：挂在「正在检索…」不动，
+      // 而同一时刻外部请求毫秒级返回）。所以必须自己设上限，否则界面就一直卡着。
+      const ctl=new AbortController();
+      const killer=setTimeout(()=>ctl.abort(),100000);
+      try{
+        const query={keyword:kw,city:city};
+        const cookies=readCookies();
+        let r;
+        if(cookies.zhaopin){
+          // 有登录态就 POST 提交（cookie 只在 body 里，不进 URL/日志/分享链接）
+          r=await fetch(apiUrl('/api/search'),{method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({query,cookies}),signal:ctl.signal});
+        }else{
+          r=await fetch(apiUrl(`/api/search?keyword=${encodeURIComponent(kw)}&city=${encodeURIComponent(city)}`),{signal:ctl.signal});
+        }
+        const d=await r.json();
+        if(d.mode==='error')throw new Error(d.message||'接口返回错误');
+        jobs=(d.jobs||[]).map(j=>({...j,id:String(j.id)||j.id}));
+        searchedKw=kw.toLowerCase();
+        selected=[];
+        const ok=(d.sources||[]).filter(s=>s.state==='ok');
+        const bad=(d.sources||[]).filter(s=>s.state!=='ok');
+        $('notice').textContent=(ok.length
+          ? `本次实际来源：${ok.map(s=>`${s.name} ${s.count} 条`).join('、')}。`
+          : '本次没有可用来源。')
+          + (bad.length?`　没拉到：${bad.map(s=>`${s.name}${s.message?'（'+s.message+'）':''}`).join('；')}`:'');
+        render();
+      }catch(e){
+        jobs=[];
+        // 分清两种失败：服务没起来（连不上） vs 服务在但这次检索出错。
+        // 以前一律显示「检索失败」，很容易被当成"这些平台搜不到岗位"，实际是服务断了。
+        const offline=/Failed to fetch|NetworkError|Load failed|Network request failed/i.test(e.message||'');
+        const aborted=(e&&e.name)==='AbortError';
+        $('notice').textContent = aborted
+          ? '请求超时（100 秒没回来）。最常见的原因是这个标签页在后台待久了被浏览器冻结——点一下本标签页让它回到前台，再点「搜索岗位」。'
+          : offline
+          ? '连不上本地服务（8788 没在跑）—— 这不是搜不到岗位。双击桌面上的「招聘工作台.cmd」把服务起来，再点一次「搜索岗位」。'
+          : `检索失败：${e.message}`;
+        $('count').textContent='0 条';
+        render();
+        $('jobs').innerHTML = `<div class="empty">${aborted
+          ? '请求超时了，但服务大概率还在跑。先点一下这个标签页（别让它留在后台），再点「搜索岗位」重试。'
+          : offline
+          ? '本地服务已断开。页面本身没问题，只是背后那个抓数据的程序没在运行。<br><br>启动方法：双击桌面上的 <b>招聘工作台.cmd</b>，等窗口出现后回到这里重新点「搜索岗位」。'
+          : '这次检索失败了，原因见上方提示。'}</div>`;
+      }finally{clearTimeout(killer);loading=false}
+    }
+    const $=id=>document.getElementById(id);
+    // 在线发布版：平台要求每个请求都带 sharecode（从当前地址取），否则 403。
+    // 本地版地址没有这个参数，就原样返回，不影响本机使用。
+    const _sharecode=new URLSearchParams(location.search).get('sharecode')||'';
+    const apiUrl=path=>_sharecode?(path+(path.includes('?')?'&':'?')+'sharecode='+encodeURIComponent(_sharecode)):path;
+    // ---------- 登录态（cookie）：只存本机浏览器 localStorage，不进分享链接 ----------
+    const CK_KEY='jobwb_cookies_v1';
+    function readCookies(){try{return JSON.parse(localStorage.getItem(CK_KEY)||'{}')||{}}catch(e){return {}}}
+    function setLoginUI(){
+      const c=readCookies();
+      if($('ckZhaopin'))$('ckZhaopin').value=c.zhaopin||'';
+      const on=c.zhaopin?'智联已设置':'未设置';
+      if($('loginSummary'))$('loginSummary').textContent=on;
+      if($('bossState'))$('bossState').textContent='在线版对机房 IP 风控很严，贴登录态也大多被拦；请用本机版或打开平台自己搜。';
+      if($('zhaopinState'))$('zhaopinState').textContent=c.zhaopin?'已粘贴登录态，搜索时自动带上。':'未设置登录态——点下方「设置登录态」粘贴后即可搜。';
+    }
+    (function initCookies(){
+      setLoginUI();
+      if($('ckSave'))$('ckSave').addEventListener('click',()=>{
+        const c={zhaopin:$('ckZhaopin').value.trim()};
+        localStorage.setItem(CK_KEY,JSON.stringify(c));
+        setLoginUI();
+        const h=$('ckHint');h.textContent='已保存到本机浏览器。现在点「搜索岗位」就会带上登录态。';h.className='ckhint done';
+      });
+      if($('ckClear'))$('ckClear').addEventListener('click',()=>{
+        localStorage.removeItem(CK_KEY);
+        $('ckZhaopin').value='';
+        setLoginUI();
+        const h=$('ckHint');h.textContent='已清除。';h.className='ckhint';
+      });
+    })();
+    // ---------- 省份 → 城市两级联动 ----------
+    // 城市 option 原本就按 <optgroup label=省> 分组，直接读它们生成省份下拉，不重复硬编码。
+    // 这样后端全国码表 / 分享链接 / 默认搜索全部保持原样，只多一层「先选省」。
+    (function initProvinceCity(){
+      const citySel=$('city'),provSel=$('province');
+      const full=citySel.innerHTML;                       // 备份「全部省份」时的完整列表
+      const groups={};                                     // 省名 → [城市...]
+      citySel.querySelectorAll('optgroup').forEach(g=>{
+        groups[g.label]=[...g.querySelectorAll('option')].map(o=>o.textContent);
+        const po=document.createElement('option');po.textContent=g.label;provSel.appendChild(po);
+      });
+      window._cityGroups=groups;
+      window._fullCityHTML=full;
+      // 选省后只留该省城市；选「全部省份」则恢复完整分组列表（连同 value='' 的占位）。
+      window.applyProvince=function(prov,keepCity){
+        if(!prov){citySel.innerHTML=full;return}
+        const list=groups[prov]||[];
+        citySel.innerHTML='<option value="">全部城市</option>'+list.map(c=>`<option>${c}</option>`).join('');
+        if(keepCity&&list.includes(keepCity))citySel.value=keepCity;
+      };
+    })();
+    function salaryRange(value){const nums=String(value||'').match(/\d+(?:\.\d+)?/g)?.map(Number)||[];if(!nums.length)return [0,0];const factor=/万/.test(value)?10000:/千|K/i.test(value)?1000:1;return [Math.round(nums[0]*factor),Math.round((nums[1]||nums[0])*factor)]}
+    // 官方平台只给「月薪下限」（页面写「6000元以上/月」），显示原文比显示 6000–6000 诚实
+    function salaryLabel(j){if(!j)return '薪资未标';if(j.salaryText)return j.salaryText;return j.salary&&j.salary[1]?`${j.salary[0].toLocaleString()}–${j.salary[1].toLocaleString()} 元/月`:'薪资未标'}
+    const escHtml=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function current(){return {keyword:$('keyword').value.trim().toLowerCase(),city:$('city').value,source:$('source').value,min:+$('minSalary').value||0,max:+$('maxSalary').value||Infinity,shift:$('shift').value,experience:$('experience').value,meal:$('meal').checked,stay:$('stay').checked,insurance:$('insurance').checked,noTravel:$('noTravel').checked,sort:$('sort').value}}
+    function filtered(){const f=current();let list=jobs.filter(j=>(!f.keyword||f.keyword===searchedKw||`${j.title}${j.company}${j.desc}`.toLowerCase().includes(f.keyword))&&(!f.city||j.city===f.city||(j.area||'').includes(f.city))&&(!f.source||j.source===f.source)&&(j.salary[1]===0||(j.salary[1]>=f.min&&j.salary[0]<=f.max))&&(!f.shift||j.time===f.shift)&&(!f.experience||j.experience===f.experience)&&(!f.meal||j.meal)&&(!f.stay||j.stay)&&(!f.insurance||j.insurance)&&(!f.noTravel||!j.travel));if(f.sort==='salary')list.sort((a,b)=>b.salary[1]-a.salary[1]);return list}
+    function render(){const list=filtered();$('resultTitle').textContent=`“${$('keyword').value.trim()||'全部'}”的岗位`;$('count').textContent=`找到 ${list.length} 条，已选 ${selected.length}/2 条对比`;$('jobs').innerHTML=list.length?list.map(j=>`<article class="card ${selected.includes(j.id)?'selected':''}"><div class="cardtop"><div><h3 class="jobtitle">${j.title}</h3><div class="company"><button class="cobtn" data-co-id="${j.id}" title="看这家公司的规模、福利、工商信息">${j.company}</button> · ${j.city}</div></div><div class="salary">${salaryLabel(j)}</div></div><div class="meta"><span class="pill source">${j.source}</span>${j.official?'<span class="pill verified">官方</span>':''}<span class="pill">${j.time}</span><span class="pill">${j.experience}</span><span class="pill">${j.edu}</span>${j.meal?'<span class="pill verified">包吃</span>':''}${j.stay?'<span class="pill verified">包住</span>':''}${j.insurance?'<span class="pill verified">五险一金</span>':''}</div><div class="desc">${j.desc}</div><div class="bottom"><small>更新：${j.updated} · ${j.travel?'需要出差':'未标注长期出差'}${j.contactPhone?' · 电话 '+j.contactPhone:''}</small><div class="actions"><button class="outline detailBtn" data-id="${j.id}">看详情</button><button class="outline coBtn" data-co-id="${j.id}" title="看这家公司的规模、福利、工商信息">公司信息</button><button class="outline compareBtn" data-id="${j.id}">${selected.includes(j.id)?'取消对比':'加入对比'}</button><a class="linkbtn" href="${j.url}" data-open="${j.url}" target="_blank" rel="noreferrer">打开原平台</a></div></div></article>`).join(''):'<div class="empty">没有符合条件的岗位。可以放宽城市、工资或上班时间。</div>';document.querySelectorAll('.compareBtn').forEach(b=>b.addEventListener('click',()=>toggle(b.dataset.id)));document.querySelectorAll('.detailBtn').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();showDetail(b.dataset.id,b)}));document.querySelectorAll('.cobtn,.coBtn').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const j=jobs.find(x=>String(x.id)===b.dataset.coId);if(j)showCompany(j,b)}));renderCompare()}
+    function toggle(id){if(selected.includes(id))selected=selected.filter(x=>x!==id);else if(selected.length<2)selected.push(id);else alert('最多选择两个岗位进行对比');render()}
+    function renderCompare(){const c=$('compare');if(selected.length<2){c.classList.remove('show');return}c.classList.add('show');const sal=salaryLabel;const a=jobs.find(j=>j.id===selected[0]),b=jobs.find(j=>j.id===selected[1]);$('compareHint').textContent='左右对比';const rows=[['岗位',a.title,b.title],['公司',a.company,b.company],['城市',a.city,b.city],['工资',sal(a),sal(b)],['上班时间',a.time,b.time],['经验',a.experience,b.experience],['学历',a.edu,b.edu],['包吃',a.meal?'有':'未说明',b.meal?'有':'未说明'],['包住',a.stay?'有':'未说明',b.stay?'有':'未说明'],['五险一金',a.insurance?'有':'未说明',b.insurance?'有':'未说明'],['出差',a.travel?'需要':'未标注长期出差',b.travel?'需要':'未标注长期出差'],['来源',a.source,b.source]];$('compareTable').innerHTML=rows.map((r,i)=>`<div class="label">${r[0]}</div><div class="${i===0?'head':''}">${r[1]}</div><div class="${i===0?'head':''}">${r[2]}</div>`).join('')}
+    let detailAnchor=null,coAnchor=null;
+    function hideDetail(){$('detail').classList.remove('show');detailAnchor=null}
+    function hideCompany(){$('company').classList.remove('show');coAnchor=null}
+    // 岗位详情与公司信息两个浮层共用同一套「贴着点击位置展开」的定位逻辑
+    function placePanel(d,anchor){
+      if(anchor){const r0=anchor.getBoundingClientRect();if(r0.bottom<0||r0.top>window.innerHeight){d.classList.remove('show');return}}
+      d.classList.add('show');
+      const gap=10,pad=12,vw=window.innerWidth,vh=window.innerHeight;
+      d.style.maxHeight='';                                   // 先解除上一轮的限制
+      const w=d.offsetWidth||600;
+      const need=d.offsetHeight||320;                        // 内容自然高度
+      let left,top;
+      if(anchor){
+        const r=anchor.getBoundingClientRect();
+        left=r.right-w;                                      // 与按钮右缘对齐，向左展开
+        if(left+w>vw-pad)left=vw-pad-w;
+        if(left<pad)left=pad;
+        const below=vh-pad-(r.bottom+gap);                   // 按钮下方可用
+        const above=r.top-gap-pad;                           // 按钮上方可用
+        if(need<=below){top=r.bottom+gap}                    // 下方放得下
+        else if(need<=above){top=r.top-gap-need}             // 翻到上方
+        else if(below>=above){top=r.bottom+gap;d.style.maxHeight=Math.max(160,Math.round(below))+'px'}   // 都放不下，占下方并限高
+        else{const hh=Math.max(160,Math.round(above));d.style.maxHeight=hh+'px';top=Math.max(pad,r.top-gap-hh)}  // 占上方并限高
+      }else{
+        left=Math.max(pad,(vw-w)/2);
+        d.style.maxHeight=Math.min(vh-2*pad,660)+'px';
+        top=Math.max(pad,Math.round((vh-d.offsetHeight)/3));
+      }
+      d.style.left=Math.round(left)+'px';d.style.top=Math.round(top)+'px';
+    }
+    function placeDetail(anchor){detailAnchor=anchor||null;placePanel($('detail'),anchor)}
+    function placeCompany(anchor){coAnchor=anchor||null;placePanel($('company'),anchor)}
+    // 「打开原平台」不交给当前页面所在的浏览器决定。
+    // 登录态是跟着浏览器 profile 走的，不跟着网页走：预览面板、日常 Edge 都没登过招聘站，
+    // 用 target=_blank 跳过去必然要重新登录；而 .edge-debug 那个窗口里还是已登录状态。
+    // 所以统一叫本地服务在 .edge-debug 实例里开标签页，并把它提到前台。
+    async function openOriginal(url){
+      if(!/^https?:\/\//i.test(url||''))return false;
+      try{
+        const r=await fetch(apiUrl(`/api/open?url=${encodeURIComponent(url)}`),{signal:AbortSignal.timeout(8000)});
+        const d=await r.json();
+        if(!d.ok)throw new Error(d.error||'打开失败');
+        return true;
+      }catch(e){
+        // 这个标签在后台待久了会被浏览器冻结，请求发出去不返回也不报错。
+        // 卡住 8 秒就直说怎么办，别让按钮看起来像没反应。
+        const frozen=/Timeout|abort/i.test(e.name||e.message||'');
+        $('notice').textContent = frozen
+          ? '这个标签页在后台睡着了，请求没发出去。先点一下本页任意位置把它唤醒，再点「打开原平台」。'
+          : `没能在已登录的 Edge 里打开（${e.message}）。先双击桌面上的「招聘工作台」，把那个窗口拉起来再点一次。`;
+        return false;
+      }
+    }
+    // 列表、详情浮层里的外链都走同一条路，避免各写一份
+    // 在线版没有本机已登录的 Edge，外部链接直接在新标签打开，不走 /api/open
+    document.addEventListener('click',e=>{
+      const a=e.target.closest('a[data-open]');
+      if(!a)return;
+      e.preventDefault();
+      window.open(a.dataset.open,'_blank','noopener,noreferrer');
+    });
+
+    async function showDetail(id,anchor){const j=jobs.find(x=>x.id===id);if(!j)return;
+      if(anchor&&detailAnchor===anchor&&$('detail').classList.contains('show')){hideDetail();return}
+      $('detailTitle').textContent=j.title;
+      // 官方岗位的直连电话放在副标题里：这是它最有价值的信息，压到浮层底部等人滚动就白搭。
+      // 只放行数字/短横线进 tel:，正文一律转义；电话单独包 nowrap，避免被折成两行夹断号码。
+      const telRaw=String(j.contactPhone||''),tel=telRaw.replace(/[^\d\-]/g,'');
+      $('detailMeta').innerHTML=`${escHtml(j.company)} · ${escHtml(j.city)}${j.area?'（'+escHtml(j.area)+'）':''} · ${escHtml(salaryLabel(j))}${tel?` · <a href="tel:${tel}" style="color:var(--brand);text-decoration:none;white-space:nowrap" title="点击直接拨打">电话 ${escHtml(telRaw)}</a>`:''}`;
+      $('detailDesc').style.whiteSpace='pre-wrap';
+      $('detailDesc').textContent='正在抓取岗位原文…';
+      $('detailSource').textContent=`${j.source} · 平台更新于${j.updated}`;
+      $('detailTags').innerHTML=`<span class="pill">${j.experience}</span><span class="pill">${j.edu}</span><a class="pill" href="#" data-co="${j.id}" style="text-decoration:none;cursor:pointer" title="看这家公司的规模、福利、工商信息">公司信息</a><a class="pill" href="${j.url}" data-open="${j.url}" target="_blank" rel="noreferrer" style="text-decoration:none">原岗位页</a>`;
+      const coLink=$('detailTags').querySelector('[data-co]');
+      if(coLink)coLink.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();showCompany(j,coLink)});
+      // 官方岗位带发布机构与联系电话 —— 这是商业平台没有的：能直接打电话问，不用先投简历
+      $('detailRisk').textContent=j.official
+        ? `${j.publisher||'当地公共就业服务机构'} 发布（人社部门公共就业平台）${j.contactName?'，联系人 '+j.contactName:''}${j.contactPhone?'，电话见上方':'（页面未留电话）'}`
+        : '投递前请回原平台核对是否仍在招、薪资构成与工作地点。';
+      $('detailApply').href=j.url;$('detailApply').dataset.open=j.url||'';
+      placeDetail(anchor);
+      try{
+        const r=await fetch(apiUrl(`/api/detail?url=${encodeURIComponent(j.url)}`));
+        const d=await r.json();
+        if(d.error)throw new Error(d.error);
+        const stamp=new Date(d.fetchedAt).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+        // 以前写的是 d.note||d.text：只要平台带了一句提示（智联常见），
+        // 已经把正文抓到 439 字也会被这句提示整段顶掉。正文优先，提示附在后面。
+        const body=(d.text||'').trim(), tip=(d.note||'').trim();
+        $('detailDesc').textContent = body
+          ? body + (tip?`\n\n—— ${tip}`:'')
+          : (tip || '（没抓到正文，请打开原平台查看）');
+        $('detailSource').textContent=`${j.source} · 平台更新于${j.updated} · 正文${d.cached?'读自本机缓存':'本次抓取'}于 ${stamp}（原页可能已变更）`;
+      }catch(e){
+        $('detailDesc').textContent=`未能抓取正文：${e.message}\n可以点下方「打开原平台」直接查看。`;
+      }
+      if(anchor&&detailAnchor===anchor&&$('detail').classList.contains('show'))placeDetail(anchor);  // 正文到位后重新贴合位置
+    }
+    const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    // 公司信息只展示三块，全部是平台上的企业公开资料：福利标签、公司介绍、工商信息。
+    // 刻意不放「评价」——四家平台的公司页都没有评价（BOSS/猎聘/智联/前程实测过），没数据就不装。
+    function renderCompany(d,j){
+      const reg=d.registry||{};
+      const pick=(...ks)=>{for(const k of ks){if(reg[k]&&reg[k]!=='--')return reg[k]}return ''};
+      const rows=[
+        ['统一社会信用代码',pick('统一社会信用代码','统一信用代码')],
+        ['成立时间',pick('成立时间')],
+        ['注册资本',pick('注册资本')],
+        ['法定代表人',pick('法定代表人','法人代表')],
+        ['经营状态',pick('经营状态')],
+        ['企业类型',pick('企业类型')],
+        ['所属行业',pick('所属行业')],
+        ['注册地址',pick('注册地址','公司地址')],
+        ['登记机关',pick('登记机关')],
+        ['经营范围',pick('经营范围')],
+      ].filter(x=>x[1]);
+      $('coMeta').textContent=[j.source||'',d.size||j.companySize||'',reg['所属行业']||j.companyIndustry||'',j.companyType||''].filter(Boolean).join(' · ')||'企业公开资料';
+      const out=[];
+      if(d.welfare&&d.welfare.length)out.push(`<h3>福利待遇（${d.welfare.length} 项）</h3><div class="cotags">${d.welfare.map(w=>`<span class="pill verified">${esc(w)}</span>`).join('')}</div>`);
+      if(d.intro)out.push(`<h3>公司介绍</h3><p style="white-space:pre-wrap">${esc(d.intro)}</p>`);
+      if(rows.length)out.push(`<h3>工商信息</h3><dl class="cogrid">${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>`);
+      if(!out.length)out.push(`<div class="risk">${esc(d.note||'这个公司页没有解析出内容。')}</div>`);
+      out.push(`<div class="detail-actions"><a class="linkbtn" href="${esc(d.url)}" data-open="${esc(d.url)}" target="_blank" rel="noreferrer">打开公司主页</a></div>`);
+      out.push(`<p style="margin:12px 0 0;font-size:12px;color:#8a949a">以上均为平台上的企业公开资料，不是员工评价。${d.cached?'读自本机缓存，':'本次抓取，'}内容可能已变更。</p>`);
+      $('coBody').innerHTML=out.join('');
+      if(d.name)$('coName').textContent=d.name;
+    }
+    async function showCompany(j,anchor){
+      if(anchor&&coAnchor===anchor&&$('company').classList.contains('show')){hideCompany();return}
+      hideDetail();                                   // 两个浮层不同时开着，避免叠在一起
+      $('coName').textContent=j.company||'公司信息';
+      $('coMeta').textContent=[j.companySize,j.companyIndustry,j.companyType].filter(Boolean).join(' · ')||'正在读取公司页…';
+      $('coBody').innerHTML='<p style="color:#6b777c">正在读取公司页…（猎聘、智联直接取；前程无忧和 BOSS 要借用一次已登录窗口，通常 2–5 秒）</p>';
+      placeCompany(anchor);
+      const url=j.companyUrl||'';
+      if(!url){
+        $('coBody').innerHTML='<div class="risk">这条岗位没有带公司主页链接，读不到公司信息。可以点卡片上的「打开原平台」进去看。</div>';
+        return;
+      }
+      try{
+        const r=await fetch(apiUrl(`/api/company?url=${encodeURIComponent(url)}&name=${encodeURIComponent(j.company||'')}`),{signal:AbortSignal.timeout(70000)});
+        const d=await r.json();
+        if(!d.ok)throw new Error(d.error||'读取失败');
+        renderCompany(d,j);
+      }catch(e){
+        const frozen=/Timeout|abort/i.test(e.name||e.message||'');
+        $('coBody').innerHTML=`<div class="risk">${frozen?'这个标签页在后台睡着了，请求没发出去。先点一下本页任意位置唤醒，再点一次公司名。':'读取公司信息失败：'+esc(e.message)}</div>`;
+      }
+      if(anchor&&coAnchor===anchor&&$('company').classList.contains('show'))placeCompany(anchor);  // 内容到位后重新贴合
+    }
+    function addJob(){const title=$('addTitle').value.trim(),company=$('addCompany').value.trim(),city=$('addCity').value.trim()||'未说明',salaryText=$('addSalary').value.trim();if(!title||!company){alert('至少填写职位名称和公司');return}const range=salaryRange(salaryText);jobs=[{id:Date.now(),title,company,city,salary:range[0]?[range[0],range[1]||range[0]]:[0,0],time:'未说明',experience:'未说明',edu:'未说明',meal:false,stay:false,insurance:false,travel:false,source:'手动加入',updated:'刚刚',desc:'这是你临时加入的岗位，请打开原平台核对完整说明。',url:'#'},...jobs];['addTitle','addCompany','addCity','addSalary'].forEach(id=>$(id).value='');render()}
+    function shareLink(){const f=current();const p=new URLSearchParams({q:f.keyword,city:f.city,source:f.source,min:f.min||'',max:f.max===Infinity?'':f.max,shift:f.shift,exp:f.experience,meal:f.meal?'1':'',stay:f.stay?'1':'',insurance:f.insurance?'1':'',noTravel:f.noTravel?'1':'',sort:f.sort});const url=location.href.split('#')[0]+'#filters='+btoa(unescape(encodeURIComponent(p.toString())));if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>{$('share').textContent='已复制筛选链接';setTimeout(()=>$('share').textContent='复制筛选链接',1600)});else prompt('复制这个链接发给朋友',url)}
+    function loadShared(){const raw=location.hash.startsWith('#filters=')?location.hash.slice(9):'';if(!raw)return;try{const p=new URLSearchParams(decodeURIComponent(escape(atob(raw))));$('keyword').value=p.get('q')||'';const sharedCity=p.get('city')||'';if(sharedCity){const prov=Object.keys(window._cityGroups).find(k=>window._cityGroups[k].includes(sharedCity));if(prov){$('province').value=prov;applyProvince(prov,sharedCity)}else{$('city').value=sharedCity}}else{$('city').value=''}$('source').value=p.get('source')||'';$('minSalary').value=p.get('min')||'';$('maxSalary').value=p.get('max')||'';$('shift').value=p.get('shift')||'';$('experience').value=p.get('exp')||'';['meal','stay','insurance','noTravel'].forEach(k=>$(k).checked=p.get(k)==='1');$('sort').value=p.get('sort')||'default'}catch(e){}}
+    $('search').addEventListener('click',doSearch);['source','minSalary','maxSalary','shift','experience','meal','stay','insurance','noTravel','sort'].forEach(id=>$(id).addEventListener('change',render));$('province').addEventListener('change',()=>{applyProvince($('province').value);render()});$('city').addEventListener('change',doSearch);$('keyword').addEventListener('keydown',e=>{if(e.key==='Enter')doSearch()});$('clear').addEventListener('click',()=>{['minSalary','maxSalary'].forEach(id=>$(id).value='');$('province').value='';applyProvince('');['city','source','shift','experience'].forEach(id=>$(id).value='');['meal','stay','insurance','noTravel'].forEach(id=>$(id).checked=false);render()});$('closeCompare').addEventListener('click',()=>{selected=[];render()});$('closeDetail').addEventListener('click',hideDetail);$('closeCompany').addEventListener('click',hideCompany);document.addEventListener('click',e=>{if($('detail').classList.contains('show')&&!e.target.closest('#detail')&&!e.target.closest('.detailBtn')&&!e.target.closest('.cobtn'))hideDetail();if($('company').classList.contains('show')&&!e.target.closest('#company')&&!e.target.closest('.cobtn')&&!e.target.closest('.coBtn'))hideCompany()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){hideDetail();hideCompany()}});window.addEventListener('scroll',()=>{if(detailAnchor&&$('detail').classList.contains('show'))placeDetail(detailAnchor);if(coAnchor&&$('company').classList.contains('show'))placeCompany(coAnchor)},{passive:true});window.addEventListener('resize',()=>{if(detailAnchor&&$('detail').classList.contains('show'))placeDetail(detailAnchor);if(coAnchor&&$('company').classList.contains('show'))placeCompany(coAnchor)});$('share').addEventListener('click',shareLink);$('addJob').addEventListener('click',addJob);document.querySelectorAll('[data-connect]').forEach(link=>link.addEventListener('click',()=>{const id=link.dataset.connect;$(id+'State').textContent='已打开官方授权页，完成授权后再回来使用。';link.textContent='已打开授权页';}));loadShared();doSearch();
+  </script>
+</body>
+</html>

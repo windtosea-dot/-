@@ -1,0 +1,10 @@
+{
+  "name": "job-aggregation-workbench",
+  "version": "1.0.0",
+  "private": true,
+  "description": "招聘聚合工作台（在线版：猎聘 + 中国公共招聘网）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
